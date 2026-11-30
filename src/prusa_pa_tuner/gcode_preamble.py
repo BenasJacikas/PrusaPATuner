@@ -144,14 +144,19 @@ def metric_setup(
     plain `silence_header` variant and no blank separators (its preamble is
     a single compact block).
     """
-    lines.append(f"M334 {udp_host} {udp_port} ; stream metrics to host")
+    lines.append("; stream metrics to host")
+    lines.append(f"M334 {udp_host} {udp_port}")
     lines.append(silence_header)
     for m in METRICS_TO_SILENCE:
         lines.append(f"M332 {m}")
     if blank_after_silence:
         lines.append("")
     for metric, comment in enables:
-        lines.append(f"M331 {metric} ; {comment}")
+        # Comment on its own line: Buddy FW 8.x keeps a trailing "; ..." in
+        # M331's string argument, so the metric name never matches and the
+        # stream silently stays off.
+        lines.append(f"; {comment}")
+        lines.append(f"M331 {metric}")
     if blank_after_enables:
         lines.append("")
 
