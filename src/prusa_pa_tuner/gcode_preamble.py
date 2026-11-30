@@ -119,7 +119,7 @@ def firmware_asserts(
     Ends with a blank line.
     """
     lines.append("M17 ; enable steppers")
-    lines.append(f"M862.1 P{nozzle_diameter} A0 F1 ; nozzle check (HF)")
+    lines.append(f"M862.1 P{nozzle_diameter} A0 F0 ; nozzle check (standard flow)")
     lines.append('M862.3 P "COREONE" ; printer model check')
     lines.append("M862.5 P2 ; g-code level check")
     lines.append(f'M862.6 P"Input shaper" ; {input_shaper_comment}')
