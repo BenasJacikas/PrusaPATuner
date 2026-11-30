@@ -208,6 +208,10 @@ def heat_home_setup(
         f"M204 P{accel_mm_s2:.0f} R{accel_mm_s2:.0f} T{accel_mm_s2:.0f} "
         f"; {accel_comment}"
     )
+    # FW 8.0.0+ caps filament acceleration on print-E moves via M204 F
+    # (default 120 mm/s^2), which would override the E accel pinned above.
+    # F0 disables the cap; it resets on reboot. Not verified on pre-8.0 FW.
+    lines.append("M204 F0 ; disable FW 8.x filament-accel limit")
 
     # Park at the purge position -- well above the bed so dripping filament
     # doesn't stick.
