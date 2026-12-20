@@ -44,7 +44,10 @@ METRICS_TO_SILENCE: tuple[str, ...] = (
     "fan", "input_current", "heater_current",
     "oc_inp", "oc_nozz",
     "bed_voltage", "heater_voltage",
-    "door_sensor", "chamber_temp",
+    "door_sensor",
+    # chamber_temp is left alone on purpose. It costs one packet a second, and
+    # M332 lasts until the printer restarts, so silencing it would leave other
+    # tools without the only local source of the chamber temperature.
     "points_dropped", "cur_mmu_imp",
     "esp_in", "esp_out", "eth_out",
     "heater_enabled",
@@ -210,7 +213,7 @@ def heat_home_setup(
     )
     # FW 8.0.0+ caps filament acceleration on print-E moves via M204 F
     # (default 120 mm/s^2), which would override the E accel pinned above.
-    # F0 disables the cap; it resets on reboot. Not verified on pre-8.0 FW.
+    # F0 disables the cap. Unchanged in 9.2.0. Not verified on pre-8.0 FW.
     lines.append("M204 F0 ; disable FW 8.x filament-accel limit")
 
     # Park at the purge position -- well above the bed so dripping filament

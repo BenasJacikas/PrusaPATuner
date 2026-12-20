@@ -36,7 +36,8 @@ def test_basic_sweep_contains_per_K_M572():
     # Disable list uses the actually-observed noisy metric names.
     assert "M332 cmdcnt" in g
     assert "M332 stp_stall" in g
-    assert "M332 chamber_temp" in g
+    # Other tools read the chamber temperature after a run.
+    assert "M332 chamber_temp" not in g
     assert "M332 heater_enabled" in g
     # Never M332 loadcell_value -- it's the one stream we depend on.
     assert "M332 loadcell_value" not in g
@@ -50,6 +51,14 @@ def test_basic_sweep_contains_per_K_M572():
     assert ";PA_TUNER SWEEP_START" in g
     assert ";PA_TUNER SWEEP_END" in g
     assert g.endswith("\n")
+
+
+def test_metric_commands_carry_no_trailing_comment():
+    # Buddy matches the whole rest of the line against the metric name.
+    g = build_sweep(SweepParams(K_values=(0.0, 0.04))).gcode
+    lines = [ln for ln in g.splitlines() if ln.startswith(("M331 ", "M332 ", "M334 "))]
+    assert "M331 loadcell_value" in lines
+    assert not [ln for ln in lines if ";" in ln]
 
 
 def test_segments_monotonic_offsets():
