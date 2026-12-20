@@ -44,6 +44,7 @@ from .gcode_preamble import (
     baseline_dwell,
     firmware_asserts,
     heat_home_setup,
+    restore_filament_accel,
     metric_setup,
     slicer_header,
     sweep_end_marker,
@@ -537,6 +538,7 @@ def build_sweep(params: SweepParams) -> SweepPlan:
     # session-scoped (they fall away when the job ends). We don't need a
     # trailing M332 cleanup -- the streams we enabled stop on their own, and
     # M334 with no args is a no-op on current firmware per metrics.md.
+    restore_filament_accel(lines)
     lines.append("M572 S0 ; reset pressure advance")
     lines.append("M591 R ; restore stuck detection (matches PrusaSlicer's pattern)")
     lines.append("M104 S0 ; nozzle off")

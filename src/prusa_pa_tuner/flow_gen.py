@@ -38,6 +38,7 @@ from .gcode_preamble import (
     baseline_dwell,
     firmware_asserts,
     heat_home_setup,
+    restore_filament_accel,
     metric_setup,
     slicer_header,
     sweep_end_marker,
@@ -245,6 +246,7 @@ def build_flow_ramp(params: FlowRampParams) -> FlowPlan:
     sweep_end_marker(lines, m117_prefix="FLOW", marker_prefix=FLOW_MARKER_PREFIX)
 
     # cleanup
+    restore_filament_accel(lines)
     lines.append("M591 R ; restore stuck detection")
     lines.append("M104 S0 ; nozzle off")
     lines.append("M84 ; disable motors")

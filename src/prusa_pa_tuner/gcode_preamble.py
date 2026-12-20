@@ -213,7 +213,8 @@ def heat_home_setup(
     )
     # FW 8.0.0+ caps filament acceleration on print-E moves via M204 F
     # (default 120 mm/s^2), which would override the E accel pinned above.
-    # F0 disables the cap. Unchanged in 9.2.0. Not verified on pre-8.0 FW.
+    # F0 disables the cap until the printer restarts, so the generators call
+    # restore_filament_accel() at the end. Unchanged in 9.2.0. Not verified on pre-8.0 FW.
     lines.append("M204 F0 ; disable FW 8.x filament-accel limit")
 
     # Park at the purge position -- well above the bed so dripping filament
@@ -221,6 +222,13 @@ def heat_home_setup(
     lines.append(f"G1 X{purge_x:.2f} Y{purge_y:.2f} Z{purge_z:.2f} F6000")
     lines.append("G4 P500 ; settle")
     return preheat
+
+
+def restore_filament_accel(lines: list[str]) -> None:
+    """Put back the Core One's default filament acceleration cap, which the
+    firmware does not reset between prints. A cancelled job never gets here.
+    """
+    lines.append("M204 F120 ; restore the default filament-accel limit")
 
 
 def baseline_dwell(

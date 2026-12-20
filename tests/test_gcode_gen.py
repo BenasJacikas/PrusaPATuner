@@ -61,6 +61,11 @@ def test_metric_commands_carry_no_trailing_comment():
     assert not [ln for ln in lines if ";" in ln]
 
 
+def test_filament_accel_cap_is_restored():
+    g = build_sweep(SweepParams(K_values=(0.0, 0.04))).gcode
+    assert g.index("M204 F0 ") < g.index("PA_SWEEP_START") < g.index("PA_SWEEP_END") < g.index("M204 F120 ")
+
+
 def test_segments_monotonic_offsets():
     plan = build_sweep(SweepParams(K_values=(0.0, 0.02, 0.04, 0.06)))
     offsets = [s.start_offset_s for s in plan.segments]
